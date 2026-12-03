@@ -1464,7 +1464,7 @@ askReply=function(kind){if(kind!=='mailer')return _askReply(kind);
 document.addEventListener('click',ev=>{const s=ev.target.closest('[data-ask]');if(!s||s.closest('#thread'))return;setAsk(true);setTimeout(()=>askSend(s.dataset.ask),120)});
 
 /* ---------- v5: grouped sidebar with counts, Home action row and folds, month title, wallpaper theme ---------- */
-const NAVG=[['Work',['home','customers','operations','map']],['Financials',['money','forecast','reports']],['Setup',['core']]];
+const NAVG=[['Work',['home','customers','operations','map']],['Finance',['money','forecast','reports']],['Setup',['core']]];
 renderNav=function(){const b=badges(),V=Object.fromEntries(VIEWS.map(v=>[v[0],v]));
  const n=needCount(),SH={operations:'Jobs'},MOB=['home','customers','operations','money'];
  $('#nav').innerHTML=`<button class="needsnav${S.drawer?' on':''}" data-open="1" aria-label="Needs you, ${n} open">${ic('alert')}<span class="nl">Needs you</span><span class="ctn">${n}</span></button>`+NAVG.map(([g,ids])=>`<span class="ng">${g}</span>`+ids.map(id=>{const [,l,i]=V[id];return `<button data-go="${id}" class="${MOB.includes(id)?'mob':'nomob'}" aria-label="${l}${b[id]?`, ${b[id]} need${b[id]===1?'s':''} a look`:''}" ${S.view===id?'aria-current="page"':''}>${ic(i)}${b[id]?`<span class="bd ${id==='customers'?'b':''}"></span>`:''}<span class="nl">${l}</span>${SH[id]?`<span class="ns">${SH[id]}</span>`:''}${b[id]?`<span class="ct">${b[id]}</span>`:''}</button>`}).join('')).join('')+`<button class="morebtn${['map','forecast','reports','core'].includes(S.view)?' cur':''}" data-more="1" aria-label="More sections">${ic('more')}<span class="nl">More</span></button>`};
