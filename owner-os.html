@@ -1047,7 +1047,7 @@ try{if(/[?&]embed=1/.test(location.search))document.documentElement.classList.ad
 Object.assign(S,{drawer:false,mtab:'overview',sig:null,openJob:null,peek:null,editing:null,ofilter:'all',open:{ex:true}});
 
 /* ---------- Nav and top bar ---------- */
-const VIEWS=[['home','Home','home'],['customers','Customers','cust'],['operations','Operations','ops'],['money','Money','money'],['core','System','core'],['reports','Reports','rep']];
+const VIEWS=[['home','Home','home'],['customers','Customers','cust'],['operations','Operations','ops'],['money','Financials','money'],['core','System','core'],['reports','Reports','rep']];
 const needsReply=q=>q.status==='New'||q.status==='Follow-up due';
 function badges(){return{customers:S.inquiries.filter(needsReply).length,operations:S.jobs.filter(j=>j.flag).length,money:S.exceptions.filter(e=>e.sev==='red').length+S.drafts.filter(d=>d.kind==='Payment reminder').length}}
 function renderNav(){const b=badges();$('#nav').innerHTML=VIEWS.map(([id,l,i])=>`<button data-go="${id}" aria-label="${l}${b[id]?`, ${b[id]} need${b[id]===1?'s':''} a look`:''}" ${S.view===id?'aria-current="page"':''}>${ic(i)}${b[id]?`<span class="bd ${id==='customers'?'b':''}"></span>`:''}<span class="nl">${l}</span></button>`).join('')}
@@ -1199,7 +1199,7 @@ Reply 1 for details.`;
  </div>`;
 }
 
-const TITLES={home:'Home',customers:'Customers',operations:'Operations',money:'Money',core:'System',reports:'Reports'};
+const TITLES={home:'Home',customers:'Customers',operations:'Operations',money:'Financials',core:'System',reports:'Reports'};
 function renderView(force){
  const a=document.activeElement;
  if(!force&&a&&$('#view').contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'))return;
@@ -1464,7 +1464,7 @@ askReply=function(kind){if(kind!=='mailer')return _askReply(kind);
 document.addEventListener('click',ev=>{const s=ev.target.closest('[data-ask]');if(!s||s.closest('#thread'))return;setAsk(true);setTimeout(()=>askSend(s.dataset.ask),120)});
 
 /* ---------- v5: grouped sidebar with counts, Home action row and folds, month title, wallpaper theme ---------- */
-const NAVG=[['Work',['home','customers','operations','map']],['Money',['money','forecast','reports']],['Setup',['core']]];
+const NAVG=[['Work',['home','customers','operations','map']],['Financials',['money','forecast','reports']],['Setup',['core']]];
 renderNav=function(){const b=badges(),V=Object.fromEntries(VIEWS.map(v=>[v[0],v]));
  const n=needCount(),SH={operations:'Jobs'},MOB=['home','customers','operations','money'];
  $('#nav').innerHTML=`<button class="needsnav${S.drawer?' on':''}" data-open="1" aria-label="Needs you, ${n} open">${ic('alert')}<span class="nl">Needs you</span><span class="ctn">${n}</span></button>`+NAVG.map(([g,ids])=>`<span class="ng">${g}</span>`+ids.map(id=>{const [,l,i]=V[id];return `<button data-go="${id}" class="${MOB.includes(id)?'mob':'nomob'}" aria-label="${l}${b[id]?`, ${b[id]} need${b[id]===1?'s':''} a look`:''}" ${S.view===id?'aria-current="page"':''}>${ic(i)}${b[id]?`<span class="bd ${id==='customers'?'b':''}"></span>`:''}<span class="nl">${l}</span>${SH[id]?`<span class="ns">${SH[id]}</span>`:''}${b[id]?`<span class="ct">${b[id]}</span>`:''}</button>`}).join('')).join('')+`<button class="morebtn${['map','forecast','reports','core'].includes(S.view)?' cur':''}" data-more="1" aria-label="More sections">${ic('more')}<span class="nl">More</span></button>`};
