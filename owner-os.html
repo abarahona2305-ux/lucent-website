@@ -886,6 +886,26 @@ body.drawer-open .toasts{right:calc(460px + env(safe-area-inset-right,0px))}
 .mapsvg .river.top{stroke-width:11;pointer-events:none}
 .mapbox{container-type:inline-size}.mapscale i{width:5.57cqw!important}
 .brand img.bwm{width:auto!important;height:11px!important;opacity:.95}.brand.tip{gap:10px!important;align-items:center!important}.brand.tip img:not(.bwm){width:24px!important;height:24px!important}
+
+/* v9 fill empty space: customer brief, crew, report breakdown */
+.cbrief{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cbrief ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+.cjob{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:2px;font-size:13px;color:var(--muted)}
+.cjob .amt{color:var(--fg)}
+.crewg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cw{padding:16px;display:flex;flex-direction:column;gap:12px}
+.cw-h{display:flex;align-items:center;gap:10px}
+.cw-h .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:500;border:1px solid var(--line2);color:var(--muted)}
+.cw-h b{font-size:14px;font-weight:500}.cw-h .tag{margin-left:auto}
+.cw-r p{font-size:13.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-f{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.cw-f .amt{font-size:13px;color:var(--fg)}
+.rep2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rb{padding:18px 20px 6px;display:flex;flex-direction:column;gap:6px}
+.rb .bar{display:block!important;height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.rb .bar i{display:block;height:100%;background:#2FB872;border-radius:2px}
+.col{min-height:min(calc(100vh - 560px),420px)}
+@media (max-width:780px){.crewg,.rep2{grid-template-columns:minmax(0,1fr)}.col{min-height:0}}
 </style>
 
 <div class="app">
@@ -978,7 +998,23 @@ const S={
   {id:'q5',name:'Gina Marino',ch:'Text',time:'Yesterday',status:'Booked',owner:'Dana',value:'$290',
    msg:'Thanks Ray! Shower is working great now.',
    brief:['Job done yesterday','Happy customer','Good review candidate'],
-   thread:[{out:false,t:'Yesterday',x:'Thanks Ray! Shower is working great now.'}],draft:''}
+   thread:[{out:false,t:'Yesterday',x:'Thanks Ray! Shower is working great now.'}],draft:''},
+  {id:'q6',name:'Ms. Landry',ch:'Text',time:'Yesterday',status:'Booked',owner:'Dana',value:'$480',
+   msg:'Thank you! No more dripping from the water heater.',
+   brief:['Job done yesterday, Ray','Marigny, repeat customer','Invoice not sent yet, flagged in Problems'],
+   thread:[{out:false,t:'Yesterday',x:'Thank you! No more dripping from the water heater.'},{out:true,t:'Yesterday',x:'Glad to hear it, Ms. Landry. Call us anytime.'}],draft:''},
+  {id:'q7',name:'Magazine St. Café',ch:'Call',time:'Yesterday',status:'Booked',owner:'Dana',value:'$410',
+   msg:'Missed call, voicemail: disposal is jammed and leaking under the sink. We open at 7.',
+   brief:['Booked today 9:30 AM, Ray','Commercial kitchen','Disposal replacement'],
+   thread:[{out:false,t:'Yesterday',x:'Voicemail: disposal is jammed and leaking under the sink. We open at 7.'},{out:true,t:'Yesterday',x:'Got it. Ray can be there tomorrow at 9:30 AM, after your breakfast rush.'}],draft:''},
+  {id:'q8',name:'R. Guidry',ch:'Text',time:'Tue',status:'Booked',owner:'Dana',value:'$1,850',
+   msg:'Water bill jumped and there’s a warm spot on the kitchen floor. Could it be a slab leak?',
+   brief:['Booked today 8:00 AM, Kevin','Garden District, repeat customer','Leak found, repair under way'],
+   thread:[{out:false,t:'Tue 4:12 PM',x:'Water bill jumped and there’s a warm spot on the kitchen floor. Could it be a slab leak?'},{out:true,t:'Tue 4:20 PM',x:'That does sound like a slab leak. Kevin can be there Thursday at 8 AM with leak detection gear.'}],draft:''},
+  {id:'q9',name:'Delta Dental, Uptown',ch:'Web form',time:'Mon',status:'Booked',owner:'Dana',value:'$175',
+   msg:'Our annual backflow test is due. Can we schedule it for an afternoon this week?',
+   brief:['Booked today 3:30 PM, Kevin','Commercial account','Annual backflow test'],
+   thread:[{out:false,t:'Mon 1:40 PM',x:'Our annual backflow test is due. Can we schedule it for an afternoon this week?'},{out:true,t:'Mon 2:05 PM',x:'You’re set for Thursday at 3:30 PM with Kevin. He’ll file the report with the city.'}],draft:''}
  ],
  pool:[
   {name:'Earl Batiste',ch:'Call',msg:'Missed call, voicemail: toilet upstairs running nonstop, can someone come this week?',value:'$150 to $220',brief:['New caller, Gentilly','Likely flapper or fill valve','Tech has parts on truck'],draft:'Hi Earl, this is Crescent City Plumbing returning your call. We can fix that running toilet tomorrow between 9 and 11. Does that work?'},
@@ -1105,14 +1141,15 @@ function vCustomers(){
  const list=S.inquiries.filter(fn);
  if(!S.sel||!S.inquiries.find(q=>q.id===S.sel))S.sel=(list[0]||S.inquiries[0]).id;
  const q=S.inquiries.find(x=>x.id===S.sel);
- const ed=S.editing===q.id;
+ const ed=S.editing===q.id, cj=S.jobs.find(j=>j.c===q.name);
  return `
  <div class="filters">${fl.map(([f,t])=>`<button data-filter="${f}" aria-pressed="${S.filter===f}">${f}<span>${S.inquiries.filter(t).length}</span></button>`).join('')}</div>
  <div class="inbox">
   <div class="card list">${list.map(x=>`<button class="li" data-sel="${x.id}" aria-current="${x.id===S.sel}"><span class="b"><span class="top1"><b>${esc(x.name)}</b>${x.status==='New'?'<span class="tag sm t-new">New</span>':x.status==='Follow-up due'?'<span class="tag sm t-prob">Follow up</span>':''}<time>${x.time}</time></span><p>${x.ch} · ${esc(x.msg)}</p></span></button>`).join('')||'<p class="empty" style="padding:16px">No messages here.</p>'}</div>
   <div class="card detail">
-   <div class="dh"><div><h3>${esc(q.name)}</h3><p class="brief1">${esc(q.brief[0])} · ${esc(q.brief[1])} · Est. ${esc(q.value)}</p></div>
+   <div class="dh"><div><h3>${esc(q.name)}</h3><p class="brief1">${esc(q.ch)} · Est. ${esc(q.value)}</p></div>
     <div class="r"><label class="note" for="assign">Owner</label><select id="assign" data-assign="${q.id}">${['Unassigned','Dana','Marcus','Luis','Ray','Kevin'].map(o=>`<option ${q.owner===o?'selected':''}>${o}</option>`).join('')}</select></div></div>
+   <div class="cbrief"><span class="lbl">Lucent brief</span><ul>${q.brief.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${cj?`<div class="cjob"><span>${cj.id} · ${esc(cj.w)} · ${esc(cj.t)} · ${STAGES[cj.st]}</span><span class="amt num">${money(cj.a)}</span></div>`:''}</div>
    <div class="thread">${q.thread.map(m=>`<div class="msg ${m.out?'out':''}"><small>${m.out?'Crescent City Plumbing':esc(q.name)} · ${m.t} · ${m.out?'Sent':q.ch}</small>${esc(m.x)}</div>`).join('')}</div>
    ${q.draft!==''?`<div class="dbox"><span class="lbl">Reply drafted by Lucent</span>${ed?`<textarea id="reply" data-reply="${q.id}">${esc(q.draft)}</textarea>`:`<p>${esc(q.draft)}</p>`}
     <div class="row-b"><button class="btn pri" data-send="${q.id}">Approve and send</button>${ed?`<button class="lnk" data-edit="">Done editing</button>`:`<button class="btn" data-edit="${q.id}">Edit</button>`}<span class="note">Nothing goes out without your OK.</span></div></div>`:'<p class="note">No reply needed. This one is handled.</p>'}
@@ -1120,12 +1157,18 @@ function vCustomers(){
  </div>`;
 }
 
+const CREWN=['Kevin','Ray','Luis'];
 function vOps(){
  const att=S.ofilter==='att', nAtt=S.jobs.filter(j=>j.flag).length;
  return `
  <div class="filters"><button data-of="all" aria-pressed="${!att}">All jobs<span>${S.jobs.length}</span></button><button data-of="att" aria-pressed="${att}">Needs attention<span>${nAtt}</span></button></div>
  <div class="board-wrap"><div class="board">${STAGES.map((s,i)=>{const all=S.jobs.filter(j=>j.st===i),js=att?all.filter(j=>j.flag):all;return `<div class="col"><div class="col-h"><b>${s}</b><span class="num">${all.length} · ${k(all.reduce((a,j)=>a+j.a,0))}</span></div>
  ${js.map(j=>{const o=S.openJob===j.id;return `<div class="card jc${o?' open':''}${j.flag?' flagged':''}${S.moved===j.id?' moved':''}"><button data-job="${j.id}" aria-expanded="${o}"><span class="l1"><b>${esc(j.c)}</b><span class="amt num">${money(j.a)}</span></span><span class="l2">${esc(j.t)}${j.flag?'':' · '+esc(j.when.replace('Started ',''))}</span>${j.flag?`<span class="l3"><span class="tag sm t-${j.flag==='No invoice'?'risk':'prob'}">${esc(j.flag)}</span></span>`:''}</button>${o?`<div class="more"><span>${esc(j.w)} · ${j.id}</span><span>${esc(j.t)} · ${esc(j.when)}</span>${i<4?`<div class="row-b"><button class="btn sm pri" data-adv="${j.id}">${i===3?'Send invoice':'Move to '+STAGES[i+1]}</button></div>`:''}</div>`:''}</div>`}).join('')||'<p class="empty" style="padding:6px 4px">Nothing here</p>'}</div>`}).join('')}</div></div>
+ <section class="sec"><div class="sec-h"><h2>Crew today</h2><span class="meta">${CREWN.length} techs</span></div><div class="crewg">${CREWN.map(t=>{const cur=S.jobs.find(j=>j.t===t&&j.st===2),nx=S.jobs.filter(j=>j.t===t&&j.st<2).sort((a,b)=>b.st-a.st)[0],td=S.jobs.filter(j=>j.t===t&&(j.st===1||j.st===2));
+  return `<div class="card cw"><div class="cw-h"><span class="av">${t.slice(0,2).toUpperCase()}</span><b>${t}</b>${cur&&cur.flag?`<span class="tag sm t-prob">${esc(cur.flag)}</span>`:''}</div>
+  <div class="cw-r"><span class="lbl">Now</span><p>${cur?`${esc(cur.c)} · ${esc(cur.w.toLowerCase())}`:t==='Luis'&&CREW.Luis?esc(CREW.Luis[2].replace(/,.*$/,'')):'Between jobs'}</p></div>
+  <div class="cw-r"><span class="lbl">Next</span><p>${nx?`${esc(nx.c)} · ${esc(nx.when)}`:'Nothing booked yet'}</p></div>
+  <div class="cw-f"><span class="note">${td.length} job${td.length===1?'':'s'} today</span><span class="amt num">${money(td.reduce((a,j)=>a+j.a,0))}</span></div></div>`}).join('')}</div></section>
  <p class="note">Synced with Jobber. Click a job to see details and move it forward.</p>`;
 }
 
@@ -1174,8 +1217,12 @@ function vCore(){
  <section class="sec"><div class="sec-h"><h2>Audit log</h2><span class="meta">Every action, recorded</span></div><div class="card pad"><div class="rows">${S.log.slice(0,6).map(l=>`<div class="r1"><div class="t"><span style="white-space:normal;color:var(--muted)">${esc(l.txt)}</span></div><span class="state">${l.t}</span></div>`).join('')}</div></div></section>`;
 }
 
+const PAST=[['October','Sent Mon, Nov 2',2910,158],['September','Sent Mon, Oct 5',2480,149],['August','Sent Mon, Sep 7',1960,141],['July','Sent Mon, Aug 3',1420,137]];
+const AGD={'Lucent':'Caught in this demo','Billing check':'Finished jobs with no invoice','Follow-up':'Quiet quotes followed up and won','Collections':'Overdue invoices paid after a reminder','Reconcile':'Supplier errors and credits caught'};
 function vReports(){
  const f=forecast('base'),lp=lowPoint(f);
+ const g={};S.recLog.forEach(r=>{g[r[3]]=(g[r[3]]||0)+r[4]});const extra=S.recovered-3360;if(extra>0)g['Lucent']=extra;
+ const src=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([n,v])=>[AGD[n]||n,v,n==='Lucent'?'Billing check and credits':'Found by '+n]),mx=Math.max(...src.map(x=>x[1]));
  const txt=`Lucent · Monday report
 Last week: 41 jobs done, $20,900 billed, $20,400 collected.
 Recovered: ${money(S.recovered)} this month that would have slipped.
@@ -1185,17 +1232,21 @@ Reply 1 for details.`;
  return `
  <div class="rep">
   <div class="phone"><div class="scr"><div class="ph"><b>Lucent</b>Text message · Mon 7:30 AM</div><div class="bub">${esc(txt)}</div><div class="bub me2">1</div><div class="bub">Top item: J-1288 Ms. Landry, finished with no invoice, $480. Dana has it.</div></div></div>
-  <div class="mr"><div><span class="lbl">Monthly report · October</span><h3>What the system did for you</h3></div>
+  <div class="mr"><div><span class="lbl">Monthly report · November</span><h3>What the system did for you</h3></div>
    <div class="mgrid">
     <div><span class="lbl">Recovered</span><span class="v num">${money(S.recovered)}</span><span class="s">Unbilled jobs, credits, payments</span></div>
     <div><span class="lbl">Reply time</span><span class="v">4 min</span><span class="s">Median, new inquiries</span></div>
-    <div><span class="lbl">Jobs completed</span><span class="v num">168</span><span class="s">Up 6% from September</span></div>
+    <div><span class="lbl">Jobs completed</span><span class="v num">168</span><span class="s">Up 6% from October</span></div>
     <div><span class="lbl">Quotes followed up</span><span class="v">100%</span><span class="s">31 of 31 on time</span></div>
     <div><span class="lbl">New reviews</span><span class="v num">14</span><span class="s">4.9 average on Google</span></div>
     <div><span class="lbl">Uptime</span><span class="v">99.8%</span><span class="s">1 app issue, fixed same day</span></div>
    </div>
    <div class="nextm"><span class="lbl">Next month</span><p>Collections is the biggest open item. Three invoices total ${money(S.jobs.filter(j=>j.st===4).reduce((a,j)=>a+j.a,0))} overdue. The holiday slowdown is your cash low point, so we suggest moving the truck payment to January.</p></div>
   </div>
+ </div>
+ <div class="rep2">
+  <section class="card rb"><div class="sec-h"><h2>Where the ${money(S.recovered)} came from</h2></div><div class="rows">${src.map(([n,v,d])=>`<div class="r1"><div class="t"><b>${esc(n)}</b><span>${esc(d)}</span><span class="bar"><i style="width:${Math.max(4,v/mx*100).toFixed(1)}%"></i></span></div><span class="amt num">${money(v)}</span></div>`).join('')}</div></section>
+  <section class="card rb"><div class="sec-h"><h2>Past reports</h2><span class="meta">Recovered each month</span></div><div class="rows">${PAST.map(([m,sent,rv,jb])=>`<div class="r1"><div class="t"><b>${m}</b><span>${sent} · ${jb} jobs completed</span></div><span class="amt num">${money(rv)}</span></div>`).join('')}</div></section>
  </div>`;
 }
 
